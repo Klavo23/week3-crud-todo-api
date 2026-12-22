@@ -5,11 +5,20 @@ app.use(express.json()); // Parse JSON bodies
 let todos = [
   { id: 1, task: 'Learn Node.js', completed: false },
   { id: 2, task: 'Build CRUD API', completed: false },
+  {id: 3, task: 'Eat this Night', completed: true},
+  {id: 4, task: 'Have my bath this Night', completed: true}
 ];
 
 // GET All – Read
 app.get('/todos', (req, res) => {
   res.status(200).json(todos); // Send array as JSON
+});
+// GET a single todo 
+app.get('/todos/:id', (req, res) => {
+  const id = req.params.id;
+  const todo = todos.find((t) => t.id === parseInt(id));
+  if (!todo) return res.status(404).json({ message: 'Todo not found' });
+  res.status(200).json(todo);
 });
 
 // POST New – Create
@@ -46,5 +55,5 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
-const PORT = 3002;
+const PORT = 3000;
 app.listen(PORT, () => console.log(`Server on port ${PORT}`));
