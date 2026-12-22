@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const express = require('express');
 const app = express();
 app.use(express.json()); // Parse JSON bodies
@@ -13,6 +15,13 @@ let todos = [
 app.get('/todos', (req, res) => {
   res.status(200).json(todos); // Send array as JSON
 });
+
+// Get active todos 
+app.get('/todos/active', (req, res) => {
+  const Atvtodo = todos.filter((t) => t.completed === false);
+  res.status(200).json(Atvtodo)
+});
+
 // GET a single todo 
 app.get('/todos/:id', (req, res) => {
   const id = req.params.id;
@@ -23,6 +32,9 @@ app.get('/todos/:id', (req, res) => {
 
 // POST New – Create
 app.post('/todos', (req, res) => {
+  if (!req.body.task) {
+    return res.status(400).json({error: "task field is required"});
+  }
   const newTodo = { id: todos.length + 1, ...req.body }; // Auto-ID
   todos.push(newTodo);
   res.status(201).json(newTodo); // Echo back
@@ -50,10 +62,10 @@ app.get('/todos/completed', (req, res) => {
   const completed = todos.filter((t) => t.completed);
   res.json(completed); // Custom Read!
 });
-
+// To Handle anything that goes wrong in the server
 app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Server error!' });
 });
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server on port ${PORT}`));
